@@ -1,0 +1,3 @@
+# Daily at 06:15 America/Chicago. Queues proposals only; nothing writes to the CRM without approval.
+CRON_TZ=America/Chicago
+15 6 * * * cd /opt/bellhaven-sync && . ./.env && BH_TOKEN=$BH_TOKEN /usr/bin/python3 -m bellhaven_sync run >> data/cron.log 2>&1
