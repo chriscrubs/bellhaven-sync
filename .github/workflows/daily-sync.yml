@@ -2,7 +2,7 @@ name: daily-bellhaven-sync
 on:
   schedule:
     - cron: "15 11 * * *"   # 06:15 CT (11:15 UTC)
-  workflow_dispatch: {}
+  workflow_dispatch:
 concurrency: bellhaven-sync   # never two runs at once
 jobs:
   run:
@@ -10,15 +10,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
+        with:
+          python-version: "3.12"
       - run: pip install -r requirements.txt
       # The proposal DB is what makes re-runs idempotent, so persist it between runs.
-      # (In production this would be a small Postgres/SQLite on the review app's host instead.)
+      # (In production this would be a small database on the review app's host instead.)
       - uses: actions/cache/restore@v4
-        with: { path: data, key: bh-data-${{ github.run_id }}, restore-keys: bh-data- }
+        with:
+          path: data
+          key: bh-data-${{ github.run_id }}
+          restore-keys: bh-data-
       - run: python -m bellhaven_sync run
         env:
           BH_TOKEN: ${{ secrets.BH_TOKEN }}
       - uses: actions/cache/save@v4
         if: always()
-        with: { path: data, key: bh-data-${{ github.run_id }} }
+        with:
+          path: data
+          key: bh-data-${{ github.run_id }}
